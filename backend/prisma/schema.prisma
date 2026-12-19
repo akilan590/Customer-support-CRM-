@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  CUSTOMER
+}
+
+enum Status {
+  OPEN
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  email       String    @unique
+  hash        String
+  name        String
+  phone       String    @default("")
+  company     String    @default("")
+  role        Role      @default(CUSTOMER)
+  skills      String[]  @default([])
+  available   Boolean   @default(true)
+  active      Boolean   @default(true)
+  version     Int       @default(0)
+  requests    Ticket[]  @relation("Customer")
+  assignments Ticket[]  @relation("Agent")
+  messages    Message[]
+}
+
+model Ticket {
+  id               Int       @id @default(autoincrement())
+  subject          String
+  description      String
+  category         String
+  priority         Priority
+  status           Status    @default(OPEN)
+  customerId       Int
+  customer         User      @relation("Customer", fields: [customerId], references: [id])
+  agentId          Int?
+  agent            User?     @relation("Agent", fields: [agentId], references: [id])
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  responseDue      DateTime
+  resolutionDue    DateTime
+  respondedAt      DateTime?
+  resolvedAt       DateTime?
+  responseBreach   Boolean   @default(false)
+  resolutionBreach Boolean   @default(false)
+  rating           Int?
+  feedback         String?
+  messages         Message[]
+
+  @@index([agentId, status])
+  @@index([customerId])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  internal  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, id])
+}

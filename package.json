@@ -1,0 +1,47 @@
+{
+  "name": "customer-support-crm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preapi": "node backend/start-db.js",
+    "dev": "node start-dev.js",
+    "api": "tsx backend/src/server.ts",
+    "build": "tsc --noEmit && vite build frontend",
+    "db:setup": "prisma migrate deploy && prisma generate",
+    "test": "tsx --test backend/tests/*.test.ts"
+  },
+  "prisma": {
+    "schema": "backend/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.1",
+    "axios": "^1.13.2",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "lucide-react": "^0.562.0",
+    "node-cron": "^4.2.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.10.1",
+    "concurrently": "^9.2.1",
+    "prettier": "3.7.4",
+    "prisma": "6.19.1",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.0",
+    "effect": "3.22.1"
+  }
+}
